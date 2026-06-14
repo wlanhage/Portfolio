@@ -45,7 +45,7 @@ const Projects = () => {
             <span className="text-primary text-sm font-medium px-4 py-1 rounded-full bg-primary/10 mx-auto">
               Portfolio
             </span>
-            <h1 className="text-4xl font-bold">Featured Projects</h1>
+            <h1 className="text-4xl md:text-5xl font-bold text-gradient pb-1">Featured Projects</h1>
           </div>
         </div>
 

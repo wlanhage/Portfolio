@@ -1,285 +1,144 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion } from "framer-motion";
+import React, { useEffect, useState } from 'react';
+import { motion, useMotionValue, useSpring } from "framer-motion";
 
-interface TrailPoint {
-  x: number;
-  y: number;
-  timestamp: number;
-}
+const INTERACTIVE_SELECTOR = 'a, button, [role="button"], .cursor-pointer, input, textarea, label, select';
 
+/**
+ * A lightweight custom cursor: a small dot that tracks the pointer precisely
+ * and a larger ring that lags behind with a spring. Uses motion values so the
+ * pointer position never triggers a React re-render (smooth, no jank).
+ */
 export const CustomCursor: React.FC = () => {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [hidden, setHidden] = useState(true);
+  const [enabled, setEnabled] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [clicked, setClicked] = useState(false);
-  const [linkHovered, setLinkHovered] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [hovering, setHovering] = useState(false);
 
+  // Raw pointer position (no re-render on change).
+  const x = useMotionValue(-100);
+  const y = useMotionValue(-100);
+
+  // Ring follows with a soft spring; dot follows almost instantly.
+  const ringX = useSpring(x, { stiffness: 350, damping: 28, mass: 0.4 });
+  const ringY = useSpring(y, { stiffness: 350, damping: 28, mass: 0.4 });
+  const dotX = useSpring(x, { stiffness: 1200, damping: 50, mass: 0.2 });
+  const dotY = useSpring(y, { stiffness: 1200, damping: 50, mass: 0.2 });
+
+  // Decide whether to render the custom cursor at all.
   useEffect(() => {
-    // Check if device is mobile or touch-based
-    const checkMobile = () => {
-      const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-      const isSmallScreen = window.innerWidth <= 768;
-      setIsMobile(isTouchDevice || isSmallScreen);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => {
-      window.removeEventListener('resize', checkMobile);
-    };
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setEnabled(finePointer && !isTouch && !reducedMotion);
   }, []);
-  
-  // Create and apply global CSS to hide default cursor on hover elements
+
   useEffect(() => {
-    if (isMobile) return;
-    
-    // Create a style element
-    const styleEl = document.createElement('style');
-    
-    // Define CSS to hide cursor on hover elements
-    const css = `
-      a, button, [role="button"], .cursor-pointer, input[type="submit"], input[type="button"], input[type="reset"] {
-        cursor: none !important;
-      }
-    `;
-    
-    styleEl.appendChild(document.createTextNode(css));
-    document.head.appendChild(styleEl);
-    
-    return () => {
-      // Cleanup - remove the style element when component unmounts
-      document.head.removeChild(styleEl);
-    };
-  }, [isMobile]);
-  
-  useEffect(() => {
-    if (isMobile) return; // Skip all event listeners on mobile devices
-    
-    const interactiveSelector = 'a, button, [role="button"], .cursor-pointer';
+    if (!enabled) return;
 
-    const onMouseMove = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-    };
-
-    const onMouseEnter = () => {
-      setHidden(false);
-    };
-
-    const onMouseLeave = () => {
-      setHidden(true);
-    };
-
-    const onMouseDown = () => {
-      setClicked(true);
-    };
-
-    const onMouseUp = () => {
-      setClicked(false);
-    };
-
-    // Delegated hover detection so it keeps working for elements added
-    // after navigation (route changes), unlike a one-time querySelectorAll.
-    const onMouseOver = (e: MouseEvent) => {
-      if ((e.target as Element)?.closest?.(interactiveSelector)) {
-        setLinkHovered(true);
-      }
-    };
-
-    const onMouseOut = (e: MouseEvent) => {
-      if ((e.target as Element)?.closest?.(interactiveSelector)) {
-        setLinkHovered(false);
-      }
-    };
-
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseenter', onMouseEnter);
-    document.addEventListener('mouseleave', onMouseLeave);
-    document.addEventListener('mousedown', onMouseDown);
-    document.addEventListener('mouseup', onMouseUp);
-    document.addEventListener('mouseover', onMouseOver);
-    document.addEventListener('mouseout', onMouseOut);
-
-    return () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseenter', onMouseEnter);
-      document.removeEventListener('mouseleave', onMouseLeave);
-      document.removeEventListener('mousedown', onMouseDown);
-      document.removeEventListener('mouseup', onMouseUp);
-      document.removeEventListener('mouseover', onMouseOver);
-      document.removeEventListener('mouseout', onMouseOut);
-    };
-  }, [isMobile]);
-
-  // Hide default cursor
-  useEffect(() => {
-    if (isMobile) {
-      document.body.style.cursor = 'auto';
-      return;
-    }
-    
     document.body.style.cursor = 'none';
-    
-    return () => {
-      document.body.style.cursor = 'auto';
-    };
-  }, [isMobile]);
 
-  if (isMobile) return null;
+    const styleEl = document.createElement('style');
+    styleEl.textContent = `${INTERACTIVE_SELECTOR} { cursor: none !important; }`;
+    document.head.appendChild(styleEl);
+
+    const onMove = (e: MouseEvent) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
+      setVisible(true);
+    };
+    const onLeave = () => setVisible(false);
+    const onEnter = () => setVisible(true);
+    const onDown = () => setClicked(true);
+    const onUp = () => setClicked(false);
+    const onOver = (e: MouseEvent) => {
+      if ((e.target as Element)?.closest?.(INTERACTIVE_SELECTOR)) setHovering(true);
+    };
+    const onOut = (e: MouseEvent) => {
+      if ((e.target as Element)?.closest?.(INTERACTIVE_SELECTOR)) setHovering(false);
+    };
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseleave', onLeave);
+    document.addEventListener('mouseenter', onEnter);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('mouseup', onUp);
+    document.addEventListener('mouseover', onOver);
+    document.addEventListener('mouseout', onOut);
+
+    return () => {
+      document.body.style.cursor = '';
+      document.head.removeChild(styleEl);
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseleave', onLeave);
+      document.removeEventListener('mouseenter', onEnter);
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('mouseup', onUp);
+      document.removeEventListener('mouseover', onOver);
+      document.removeEventListener('mouseout', onOut);
+    };
+  }, [enabled, x, y]);
+
+  if (!enabled) return null;
+
+  const ringSize = hovering ? 52 : clicked ? 28 : 36;
+  const dotSize = hovering ? 6 : clicked ? 14 : 8;
 
   return (
     <>
+      {/* Outer ring */}
       <motion.div
-        className="cursor-dot"
+        aria-hidden="true"
         style={{
           position: 'fixed',
-          left: position.x,
-          top: position.y,
-          width: clicked ? 12 : linkHovered ? 24 : 16,
-          height: clicked ? 12 : linkHovered ? 24 : 16,
-          backgroundColor: linkHovered ? 'rgba(255, 165, 0, 0.5)' : 'rgba(255, 255, 255, 0.5)',
-          borderRadius: '50%',
-          pointerEvents: 'none',
-          zIndex: 9999,
-          transform: 'translate(-50%, -50%)',
-          mixBlendMode: 'difference',
-        }}
-        animate={{
-          width: clicked ? 12 : linkHovered ? 24 : 16,
-          height: clicked ? 12 : linkHovered ? 24 : 16,
-          opacity: hidden ? 0 : 1,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 150,
-          damping: 15,
-          mass: 0.1
-        }}
-      />
-      <motion.div
-        className="cursor-ring"
-        style={{
-          position: 'fixed',
-          left: position.x,
-          top: position.y,
-          width: clicked ? 24 : linkHovered ? 48 : 32,
-          height: clicked ? 24 : linkHovered ? 48 : 32,
-          border: `2px solid ${linkHovered ? 'rgba(255, 165, 0, 0.5)' : 'rgba(255, 255, 255, 0.5)'}`,
-          borderRadius: '50%',
+          left: 0,
+          top: 0,
+          x: ringX,
+          y: ringY,
+          translateX: '-50%',
+          translateY: '-50%',
+          borderRadius: '9999px',
           pointerEvents: 'none',
           zIndex: 9998,
-          transform: 'translate(-50%, -50%)',
-          mixBlendMode: 'difference',
+          border: '1.5px solid hsl(var(--primary))',
         }}
         animate={{
-          width: clicked ? 24 : linkHovered ? 48 : 32,
-          height: clicked ? 24 : linkHovered ? 48 : 32,
-          opacity: hidden ? 0 : 1,
+          width: ringSize,
+          height: ringSize,
+          opacity: visible ? (hovering ? 0.9 : 0.6) : 0,
+          backgroundColor: hovering ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--primary) / 0)',
         }}
-        transition={{
-          type: 'spring',
-          stiffness: 100,
-          damping: 20,
-          mass: 0.2,
-          delay: 0.03,
+        transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+      />
+      {/* Inner dot */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          left: 0,
+          top: 0,
+          x: dotX,
+          y: dotY,
+          translateX: '-50%',
+          translateY: '-50%',
+          borderRadius: '9999px',
+          pointerEvents: 'none',
+          zIndex: 9999,
+          backgroundColor: 'hsl(var(--primary))',
         }}
+        animate={{
+          width: dotSize,
+          height: dotSize,
+          opacity: visible ? 1 : 0,
+        }}
+        transition={{ type: 'spring', stiffness: 500, damping: 28 }}
       />
     </>
   );
 };
 
-export const CursorTrail: React.FC = () => {
-  const [trail, setTrail] = useState<TrailPoint[]>([]);
-  const trailLength = 30; 
-  const [isMobile, setIsMobile] = useState(false);
-  const [isMoving, setIsMoving] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+// Kept for backwards compatibility; the lagging ring now provides the trail.
+export const CursorTrail: React.FC = () => null;
 
-  useEffect(() => {
-    const checkMobile = () => {
-      const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-      const isSmallScreen = window.innerWidth <= 768;
-      setIsMobile(isTouchDevice || isSmallScreen);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => {
-      window.removeEventListener('resize', checkMobile);
-    };
-  }, []);
+export const Cursor: React.FC = () => <CustomCursor />;
 
-  useEffect(() => {
-    if (isMobile) return; // Skip on mobile
-    
-    const handleMouseMove = (e: MouseEvent) => {
-      const { clientX, clientY } = e;
-      
-      setIsMoving(true);
-      
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      
-      timeoutRef.current = setTimeout(() => {
-        setIsMoving(false);
-      }, 100);
-      
-      setTrail(prev => {
-        const newTrail = [{ x: clientX, y: clientY, timestamp: Date.now() }, ...prev];
-        return newTrail.slice(0, trailLength);
-      });
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, [isMobile]);
-
-  if (isMobile) return null;
-
-  return (
-    <>
-      {trail.map((point, index) => (
-        <motion.div
-          key={index}
-          style={{
-            position: 'fixed',
-            left: point.x,
-            top: point.y,
-            width: 4 + (trailLength - index) / 5,
-            height: 4 + (trailLength - index) / 5,
-            backgroundColor: `rgba(255, 165, 0, ${0.5 - index * 0.02})`,
-            borderRadius: '50%',
-            pointerEvents: 'none',
-            zIndex: 9997,
-            transform: 'translate(-50%, -50%)',
-          }}
-          animate={{
-            opacity: isMoving ? 0.7 - (index * 0.015) : 0
-          }}
-          transition={{
-            opacity: { duration: 0.5, ease: "easeOut" }
-          }}
-        />
-      ))}
-    </>
-  );
-};
-
-export const Cursor: React.FC = () => {
-  return (
-    <>
-      <CustomCursor />
-      <CursorTrail />
-    </>
-  );
-};
-
-export default Cursor; 
+export default Cursor;

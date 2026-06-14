@@ -63,7 +63,7 @@ const About = () => {
           <span className="text-primary text-sm font-medium px-4 py-1 rounded-full bg-primary/10">
             About Me
           </span>
-          <h1 className="text-4xl font-bold">William Lanhage</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-gradient pb-1">William Lanhage</h1>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

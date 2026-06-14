@@ -72,7 +72,7 @@ const Contact = () => {
           <span className="text-primary text-sm font-medium px-4 py-1 rounded-full bg-primary/10">
             Get in Touch
           </span>
-          <h1 className="text-4xl font-bold">Currently open to new opportunities</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-gradient pb-1">Currently open to new opportunities</h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Have a project in mind? Reach out and let's discuss!
           </p>

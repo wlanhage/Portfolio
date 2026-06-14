@@ -147,7 +147,7 @@ const Index = () => {
           {/* Profile Card */}
           <motion.div
             variants={profileVariants}
-            className="bg-white rounded-3xl p-6 w-full lg:w-96 relative overflow-hidden"
+            className="bg-white rounded-3xl p-6 w-full lg:w-96 relative overflow-hidden glow-primary"
             style={{
               backgroundImage: `url('/liquid-cheese.svg')`,
               backgroundSize: 'cover',
@@ -193,7 +193,7 @@ const Index = () => {
                 variants={itemVariants}
                 className="text-gray-600 mb-6"
               >
-                Web developers student, excited about evolving in the field of software development. Always keeping track of the latest trends and the hottest topic in the area.
+                Aspiring web developer, excited about growing in the field of software development. Always keeping track of the latest trends and hottest topics in the industry.
               </motion.p>
               
               {/* Social Icons */}
@@ -255,6 +255,8 @@ const Index = () => {
               >
                 <motion.h1
                   variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
                   className="text-5xl sm:text-6xl font-bold text-white mb-2 relative z-10"
                 >
                   WEB
@@ -269,16 +271,20 @@ const Index = () => {
               
               <motion.h1
                 variants={itemVariants}
-                className="text-5xl sm:text-6xl font-bold text-gray-700 mb-6"
+                initial="hidden"
+                animate="visible"
+                className="text-5xl sm:text-6xl font-bold text-gradient mb-6 block w-fit"
               >
                 DEVELOPER
               </motion.h1>
               
-              <motion.p 
+              <motion.p
                 variants={itemVariants}
+                initial="hidden"
+                animate="visible"
                 className="text-gray-400 mb-12 max-w-2xl"
               >
-                Junior web developer with a passion for web technologies and a keen eye for design. With a bachelors degree in communication/design and a web developers graduate in May 2025. I have experience in both building websites and being part of the full process from an idea to a finished product.
+                Junior web developer with a passion for web technologies and a keen eye for design. With a bachelor's degree in communication/design and graduating as a web developer in May 2025. I have experience in both building websites and being part of the full process from an idea to a finished product.
               </motion.p>
 
               {/* Stats */}
