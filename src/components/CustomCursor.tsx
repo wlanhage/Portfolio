@@ -56,21 +56,7 @@ export const CustomCursor: React.FC = () => {
   useEffect(() => {
     if (isMobile) return; // Skip all event listeners on mobile devices
     
-    const addEventListeners = () => {
-      document.addEventListener('mousemove', onMouseMove);
-      document.addEventListener('mouseenter', onMouseEnter);
-      document.addEventListener('mouseleave', onMouseLeave);
-      document.addEventListener('mousedown', onMouseDown);
-      document.addEventListener('mouseup', onMouseUp);
-    };
-
-    const removeEventListeners = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseenter', onMouseEnter);
-      document.removeEventListener('mouseleave', onMouseLeave);
-      document.removeEventListener('mousedown', onMouseDown);
-      document.removeEventListener('mouseup', onMouseUp);
-    };
+    const interactiveSelector = 'a, button, [role="button"], .cursor-pointer';
 
     const onMouseMove = (e: MouseEvent) => {
       setPosition({ x: e.clientX, y: e.clientY });
@@ -92,23 +78,36 @@ export const CustomCursor: React.FC = () => {
       setClicked(false);
     };
 
-    // Add event listeners when component mounts
-    addEventListeners();
-
-    // Effect for cursor change on links
-    const handleLinkHoverEvents = () => {
-      document.querySelectorAll('a, button, [role="button"], .cursor-pointer')
-        .forEach(el => {
-          el.addEventListener('mouseenter', () => setLinkHovered(true));
-          el.addEventListener('mouseleave', () => setLinkHovered(false));
-        });
+    // Delegated hover detection so it keeps working for elements added
+    // after navigation (route changes), unlike a one-time querySelectorAll.
+    const onMouseOver = (e: MouseEvent) => {
+      if ((e.target as Element)?.closest?.(interactiveSelector)) {
+        setLinkHovered(true);
+      }
     };
 
-    handleLinkHoverEvents();
+    const onMouseOut = (e: MouseEvent) => {
+      if ((e.target as Element)?.closest?.(interactiveSelector)) {
+        setLinkHovered(false);
+      }
+    };
 
-    // Clean up event listeners when component unmounts
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseenter', onMouseEnter);
+    document.addEventListener('mouseleave', onMouseLeave);
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('mouseup', onMouseUp);
+    document.addEventListener('mouseover', onMouseOver);
+    document.addEventListener('mouseout', onMouseOut);
+
     return () => {
-      removeEventListeners();
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseenter', onMouseEnter);
+      document.removeEventListener('mouseleave', onMouseLeave);
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('mouseup', onMouseUp);
+      document.removeEventListener('mouseover', onMouseOver);
+      document.removeEventListener('mouseout', onMouseOut);
     };
   }, [isMobile]);
 

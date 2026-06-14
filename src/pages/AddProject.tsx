@@ -64,8 +64,9 @@ const AddProject = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
-          <label className="block text-sm font-medium">Enter Password</label>
+          <label htmlFor="admin-password" className="block text-sm font-medium">Enter Password</label>
           <input
+            id="admin-password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -87,8 +88,9 @@ const AddProject = () => {
     <div className="min-h-screen p-8 max-w-7xl mx-auto">
       <form onSubmit={handleFormSubmit} className="space-y-6">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Title</label>
+          <label htmlFor="title" className="text-sm font-medium">Title</label>
           <input
+            id="title"
             type="text"
             name="title"
             value={formData.title}
@@ -98,8 +100,9 @@ const AddProject = () => {
           />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Description</label>
+          <label htmlFor="description" className="text-sm font-medium">Description</label>
           <textarea
+            id="description"
             name="description"
             value={formData.description}
             onChange={handleInputChange}
@@ -108,8 +111,9 @@ const AddProject = () => {
           />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">GitHub URL</label>
+          <label htmlFor="github_url" className="text-sm font-medium">GitHub URL</label>
           <input
+            id="github_url"
             type="url"
             name="github_url"
             value={formData.github_url}
@@ -119,8 +123,9 @@ const AddProject = () => {
           />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Live URL</label>
+          <label htmlFor="live_url" className="text-sm font-medium">Live URL</label>
           <input
+            id="live_url"
             type="url"
             name="live_url"
             value={formData.live_url}
@@ -130,8 +135,9 @@ const AddProject = () => {
           />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Image URL</label>
+          <label htmlFor="image_url" className="text-sm font-medium">Image URL</label>
           <input
+            id="image_url"
             type="url"
             name="image_url"
             value={formData.image_url}
@@ -141,8 +147,9 @@ const AddProject = () => {
           />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Technologies (comma separated)</label>
+          <label htmlFor="technologies" className="text-sm font-medium">Technologies (comma separated)</label>
           <input
+            id="technologies"
             type="text"
             name="technologies"
             value={formData.technologies}
