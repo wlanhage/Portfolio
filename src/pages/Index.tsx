@@ -9,6 +9,7 @@ import {
 import { Mail, Github, Linkedin, MapPin, ArrowUpRight } from 'lucide-react';
 import Cursor from '@/components/CustomCursor';
 import CountUp from '@/wComponents/CountUp';
+import Globe from '@/wComponents/Globe';
 import { Link } from "react-router-dom";
 
 /* ------------------------------------------------------------------ */
@@ -16,7 +17,6 @@ import { Link } from "react-router-dom";
 /* ------------------------------------------------------------------ */
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-// Colour along the orange (primary) -> lime (secondary) gradient.
 const gradColor = (t: number) =>
   `hsl(${lerp(24, 78, t)} ${lerp(91, 100, t)}% ${lerp(60, 50, t)}%)`;
 
@@ -29,7 +29,6 @@ const letterChild = {
   visible: { y: 0, transition: { type: "spring", stiffness: 140, damping: 16 } },
 };
 
-/** A headline word that reveals letter by letter from behind a mask. */
 const AnimatedWord = ({
   text,
   gradient = false,
@@ -60,7 +59,6 @@ const AnimatedWord = ({
   </motion.span>
 );
 
-/** Cycles through a list of words with a small slide/fade. */
 const RoleRotator = ({ words }: { words: string[] }) => {
   const [index, setIndex] = useState(0);
   useEffect(() => {
@@ -87,7 +85,23 @@ const RoleRotator = ({ words }: { words: string[] }) => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Profile card — 3D tilt + cursor spotlight                          */
+/* Bento cell wrapper                                                 */
+/* ------------------------------------------------------------------ */
+
+const Cell = ({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => (
+  <div className={`glass-card rounded-3xl p-6 relative overflow-hidden ${className}`}>
+    {children}
+  </div>
+);
+
+/* ------------------------------------------------------------------ */
+/* Profile card — 3D tilt + cursor spotlight (fills its cell)         */
 /* ------------------------------------------------------------------ */
 
 const ProfileCard = () => {
@@ -103,8 +117,8 @@ const ProfileCard = () => {
     const rect = el.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    rotateY.set((px - 0.5) * 12);
-    rotateX.set((0.5 - py) * 12);
+    rotateY.set((px - 0.5) * 10);
+    rotateX.set((0.5 - py) * 10);
     glareX.set(px * 100);
     glareY.set(py * 100);
   };
@@ -123,7 +137,7 @@ const ProfileCard = () => {
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 90, damping: 16, delay: 0.1 }}
-      className="w-full lg:w-96 shrink-0"
+      className="h-full"
       style={{ perspective: 1000 }}
     >
       <motion.div
@@ -131,16 +145,15 @@ const ProfileCard = () => {
         onMouseMove={handleMove}
         onMouseLeave={handleLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="relative rounded-3xl p-6 bg-white overflow-hidden glow-primary"
+        className="relative h-full rounded-3xl p-6 bg-white overflow-hidden glow-primary flex flex-col"
       >
         <div
           className="absolute inset-0 opacity-60"
           style={{ backgroundImage: `url('/liquid-cheese.svg')`, backgroundSize: 'cover' }}
         />
-        {/* moving glare */}
         <motion.div className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ background: glare }} />
 
-        <div className="relative" style={{ transform: "translateZ(40px)" }}>
+        <div className="relative flex flex-col h-full" style={{ transform: "translateZ(40px)" }}>
           <div className="rounded-2xl overflow-hidden mb-4 ring-2 ring-orange-500/60">
             <div className="aspect-square">
               <img
@@ -152,12 +165,11 @@ const ProfileCard = () => {
             </div>
           </div>
           <h2 className="text-2xl font-bold text-black mb-2">WILLIAM LANHAGE</h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-gray-600 mb-6 text-sm leading-relaxed">
             Aspiring web developer, excited about growing in the field of software development.
-            Always keeping track of the latest trends and hottest topics in the industry.
           </p>
 
-          <div className="flex gap-3">
+          <div className="flex gap-3 mt-auto">
             {[
               { href: "https://www.linkedin.com/in/william-lanhage/", icon: Linkedin, label: "LinkedIn", external: true },
               { href: "https://github.com/wlanhage", icon: Github, label: "GitHub", external: true },
@@ -212,10 +224,6 @@ const SpotlightCard = ({
   );
 };
 
-/* ------------------------------------------------------------------ */
-/* Drifting background orbs                                            */
-/* ------------------------------------------------------------------ */
-
 const FloatingOrbs = () => (
   <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
     <motion.div
@@ -231,12 +239,33 @@ const FloatingOrbs = () => (
   </div>
 );
 
+const TechMarquee = () => {
+  const techs = [
+    "React", "TypeScript", "Tailwind CSS", "Angular", "Node.js", "C#",
+    "Next.js", "Laravel", "PHP", "SQL", "Sanity", "Azure DevOps",
+  ];
+  return (
+    <div className="marquee-mask flex w-full overflow-hidden">
+      <div className="flex shrink-0 animate-marquee gap-3 pr-3">
+        {[...techs, ...techs].map((t, i) => (
+          <span
+            key={i}
+            className="shrink-0 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-gray-300"
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /* ------------------------------------------------------------------ */
 
 const stats = [
-  { value: "5", label: ["YEARS OF", "STUDIES"] },
-  { value: "10+", label: ["OPEN SOURCE", "GITHUB PROJECTS"] },
-  { value: "6+", label: ["MONTHS DEVELOPER", "INTERN EXPERIENCE"] },
+  { value: "5", label: "Years of studies" },
+  { value: "10+", label: "Open source projects" },
+  { value: "6+", label: "Months interning" },
 ];
 
 const Index = () => {
@@ -246,136 +275,142 @@ const Index = () => {
       <FloatingOrbs />
 
       <div className="max-w-[1300px] mx-auto p-6">
-        <div className="flex flex-col lg:flex-row gap-8 items-stretch">
-          {/* Profile */}
-          <ProfileCard />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:auto-rows-[minmax(0,auto)]">
+          {/* Profile — tall left */}
+          <div className="lg:row-span-2">
+            <ProfileCard />
+          </div>
 
-          {/* Right content */}
-          <div className="flex-1 w-full flex flex-col justify-between gap-10">
-            <div>
-              {/* availability pill */}
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="inline-flex items-center gap-2 mb-6 text-secondary text-sm font-medium px-4 py-1.5 rounded-full bg-secondary/10 border border-secondary/20"
-              >
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75 animate-ping" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary" />
-                </span>
-                <MapPin className="w-3.5 h-3.5" />
-                Gothenburg · Open to work
-              </motion.div>
+          {/* Headline */}
+          <Cell className="md:col-span-2 lg:col-span-2 flex flex-col justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 mb-4 self-start text-secondary text-xs font-medium px-3 py-1.5 rounded-full bg-secondary/10 border border-secondary/20"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75 animate-ping" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary" />
+              </span>
+              <MapPin className="w-3 h-3" />
+              Gothenburg · Open to work
+            </motion.div>
 
-              {/* headline */}
-              <div className="relative inline-block">
-                <AnimatedWord text="WEB" className="text-6xl sm:text-7xl font-extrabold text-white" />
-                <motion.span
-                  className="absolute -bottom-1 left-0 h-4 bg-orange-500/25 -z-0"
-                  initial={{ width: 0 }}
-                  animate={{ width: "100%" }}
-                  transition={{ delay: 0.6, duration: 0.7, ease: "easeOut" }}
-                />
-              </div>
-              <AnimatedWord
-                text="DEVELOPER"
-                gradient
-                className="text-6xl sm:text-7xl font-extrabold mb-4"
+            <div className="relative inline-block">
+              <AnimatedWord text="WEB" className="text-5xl sm:text-6xl font-extrabold text-white" />
+              <motion.span
+                className="absolute -bottom-1 left-0 h-3 bg-orange-500/25 -z-0"
+                initial={{ width: 0 }}
+                animate={{ width: "100%" }}
+                transition={{ delay: 0.6, duration: 0.7, ease: "easeOut" }}
               />
+            </div>
+            <AnimatedWord text="DEVELOPER" gradient className="text-5xl sm:text-6xl font-extrabold mb-3" />
 
-              {/* rotating roles */}
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1 }}
-                className="text-gray-400 mb-6 text-lg"
-              >
-                Currently building with{" "}
-                <RoleRotator words={["React", "TypeScript", "Tailwind", "Angular", "Node.js"]} />
-              </motion.p>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1 }}
+              className="text-gray-400"
+            >
+              Currently building with{" "}
+              <RoleRotator words={["React", "TypeScript", "Tailwind", "Angular", "Node.js"]} />
+            </motion.p>
+          </Cell>
 
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.1 }}
-                className="text-gray-400 mb-10 max-w-2xl leading-relaxed"
-              >
-                Junior web developer with a passion for web technologies and a keen eye for design.
-                With a bachelor's degree in communication/design and graduating as a web developer in
-                May 2025. I have experience in both building websites and being part of the full
-                process — from an idea to a finished product.
-              </motion.p>
-
-              {/* stats */}
-              <div className="flex flex-wrap gap-8 sm:gap-12">
-                {stats.map((stat, i) => (
-                  <motion.div
-                    key={stat.label.join(" ")}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 1.2 + i * 0.12 }}
-                    whileHover={{ y: -6 }}
-                    className="cursor-default"
-                  >
-                    <h3 className="text-5xl font-bold text-gradient mb-1">
-                      <CountUp value={stat.value} />
-                    </h3>
-                    <p className="text-gray-500 text-xs leading-tight">
-                      {stat.label[0]}<br />{stat.label[1]}
-                    </p>
-                  </motion.div>
-                ))}
+          {/* Globe — tall right */}
+          <Cell className="lg:row-span-2 flex flex-col">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Based in</p>
+                <p className="text-lg font-bold text-gradient">Gothenburg 🇸🇪</p>
+              </div>
+              <MapPin className="w-5 h-5 text-primary" />
+            </div>
+            <div className="flex-1 grid place-items-center -mb-6">
+              <div className="w-full max-w-[280px]">
+                <Globe />
               </div>
             </div>
+          </Cell>
 
-            {/* Info cards */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.5, type: "spring", stiffness: 70, damping: 14 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
-            >
-              <Link to="/projects" className="group">
-                <SpotlightCard
-                  spotlight="rgba(255,255,255,0.35)"
-                  className="bg-orange-500 p-6 rounded-2xl cursor-pointer h-full"
+          {/* Intro */}
+          <Cell className="md:col-span-2 lg:col-span-2 flex items-center">
+            <p className="text-gray-400 leading-relaxed text-sm">
+              Junior web developer with a passion for web technologies and a keen eye for design.
+              With a bachelor's degree in communication/design and graduating as a web developer in
+              May 2025. I have experience across the full process — from an idea to a finished product.
+            </p>
+          </Cell>
+
+          {/* Stats */}
+          <Cell className="md:col-span-2 lg:col-span-4">
+            <div className="flex flex-wrap justify-around gap-6 text-center">
+              {stats.map((stat, i) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 + i * 0.1 }}
+                  whileHover={{ y: -4 }}
                 >
-                  <div
-                    className="absolute inset-0 opacity-40"
-                    style={{ backgroundImage: `url('/wavey-fingerprint.svg')`, backgroundSize: 'cover' }}
-                  />
-                  <div className="relative flex flex-col h-full justify-between min-h-[160px]">
-                    <p className="text-white/90 text-sm font-bold tracking-wide">CURRENT OCCUPATION</p>
-                    <div>
-                      <h2 className="text-white text-4xl font-extrabold mb-1">INTERN</h2>
-                      <div className="flex items-center justify-between">
-                        <p className="text-white/90 text-sm font-bold">GOTHIA DIGITAL SOLUTIONS</p>
-                        <ArrowUpRight className="w-6 h-6 text-white transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                      </div>
-                    </div>
-                  </div>
-                </SpotlightCard>
-              </Link>
+                  <h3 className="text-4xl sm:text-5xl font-bold text-gradient">
+                    <CountUp value={stat.value} />
+                  </h3>
+                  <p className="text-gray-500 text-xs mt-1 uppercase tracking-wide">{stat.label}</p>
+                </motion.div>
+              ))}
+            </div>
+          </Cell>
 
-              <SpotlightCard
-                spotlight="rgba(255,255,255,0.35)"
-                className="bg-lime-400 p-6 rounded-2xl h-full"
-              >
-                <div
-                  className="absolute inset-0 opacity-40"
-                  style={{ backgroundImage: `url('/large-triangles.svg')`, backgroundSize: 'cover' }}
-                />
-                <div className="relative flex flex-col h-full justify-between min-h-[160px]">
-                  <p className="text-black/80 text-sm font-bold tracking-wide">CURRENTLY WORKING ON</p>
-                  <div>
-                    <h2 className="text-black text-4xl font-extrabold mb-1">A PORTFOLIO</h2>
-                    <p className="text-black/80 text-sm font-bold">REACT · TS · TAILWIND</p>
+          {/* INTERN */}
+          <Link to="/projects" className="group md:col-span-1 lg:col-span-2">
+            <SpotlightCard
+              spotlight="rgba(255,255,255,0.35)"
+              className="bg-orange-500 p-6 rounded-3xl cursor-pointer h-full"
+            >
+              <div
+                className="absolute inset-0 opacity-40"
+                style={{ backgroundImage: `url('/wavey-fingerprint.svg')`, backgroundSize: 'cover' }}
+              />
+              <div className="relative flex flex-col h-full justify-between min-h-[150px]">
+                <p className="text-white/90 text-sm font-bold tracking-wide">CURRENT OCCUPATION</p>
+                <div>
+                  <h2 className="text-white text-4xl font-extrabold mb-1">INTERN</h2>
+                  <div className="flex items-center justify-between">
+                    <p className="text-white/90 text-sm font-bold">GOTHIA DIGITAL SOLUTIONS</p>
+                    <ArrowUpRight className="w-6 h-6 text-white transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
                   </div>
                 </div>
-              </SpotlightCard>
-            </motion.div>
+              </div>
+            </SpotlightCard>
+          </Link>
+
+          {/* PORTFOLIO */}
+          <div className="md:col-span-1 lg:col-span-2">
+            <SpotlightCard
+              spotlight="rgba(255,255,255,0.35)"
+              className="bg-lime-400 p-6 rounded-3xl h-full"
+            >
+              <div
+                className="absolute inset-0 opacity-40"
+                style={{ backgroundImage: `url('/large-triangles.svg')`, backgroundSize: 'cover' }}
+              />
+              <div className="relative flex flex-col h-full justify-between min-h-[150px]">
+                <p className="text-black/80 text-sm font-bold tracking-wide">CURRENTLY WORKING ON</p>
+                <div>
+                  <h2 className="text-black text-4xl font-extrabold mb-1">A PORTFOLIO</h2>
+                  <p className="text-black/80 text-sm font-bold">REACT · TS · TAILWIND</p>
+                </div>
+              </div>
+            </SpotlightCard>
           </div>
+
+          {/* Tech marquee */}
+          <Cell className="md:col-span-2 lg:col-span-4 py-4">
+            <TechMarquee />
+          </Cell>
         </div>
       </div>
     </div>
