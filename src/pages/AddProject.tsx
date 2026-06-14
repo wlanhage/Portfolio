@@ -16,22 +16,28 @@ const AddProject = () => {
 
   const queryClient = useQueryClient();
 
-  const mutation = useMutation(
-    async (newProject) => {
+  const mutation = useMutation({
+    mutationFn: async (newProject: Record<string, unknown>) => {
       const { data, error } = await supabase
         .from("projects")
         .insert(newProject);
       if (error) throw error;
       return data;
     },
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries("projects");
-      },
-    }
-  );
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      setFormData({
+        title: '',
+        description: '',
+        github_url: '',
+        live_url: '',
+        image_url: '',
+        technologies: '',
+      });
+    },
+  });
 
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (password === 'your_password') {
       setIsAuthenticated(true);
@@ -40,12 +46,12 @@ const AddProject = () => {
     }
   };
 
-  const handleInputChange = (e) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newProject = {
       ...formData,

@@ -49,6 +49,12 @@ const Projects = () => {
           </div>
         </div>
 
+        {projects && projects.length === 0 && (
+          <p className="text-center text-muted-foreground">
+            No projects to show just yet — check back soon!
+          </p>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {projects?.map((project) => (
             <motion.div
@@ -58,22 +64,25 @@ const Projects = () => {
               transition={{ duration: 0.3 }}
             >
               <Link to={`/projects/${project._id}`}>
-                <Card className="glass-card hover-scale overflow-hidden">
-                  <div className="aspect-video overflow-hidden">
-                    <img
-                      src={urlFor(project.image).width(800).url()}
-                      alt={project.image.alt}
-                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                    />
+                <Card className="glass-card hover-scale overflow-hidden h-full">
+                  <div className="aspect-video overflow-hidden bg-muted">
+                    {project.image && (
+                      <img
+                        src={urlFor(project.image).width(800).url()}
+                        alt={project.image?.alt || project.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    )}
                   </div>
                   <CardHeader>
                     <CardTitle>{project.title}</CardTitle>
-                    <p className="text-xs text-muted-foreground">{project.time}</p>
-                    <CardDescription>{truncateText(project.description, 160)}</CardDescription>
+                    {project.time && <p className="text-xs text-muted-foreground">{project.time}</p>}
+                    <CardDescription>{truncateText(project.description ?? "", 160)}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-2 mb-4">
-                      {project.technologies.map((tech) => (
+                      {project.technologies?.map((tech) => (
                         <span
                           key={tech}
                           className="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary"

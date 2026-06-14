@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, ExternalLink, Github } from "lucide-react";
 import { sanityClient, urlFor } from "../../client";
 import { Button } from "@/components/ui/button";
+import { Cursor } from "@/components/CustomCursor";
 import Loader from "@/wComponents/loader";
 const ProjectDetail = () => {
   const { id } = useParams();
@@ -42,6 +43,7 @@ const ProjectDetail = () => {
 
   return (
     <div className="min-h-screen p-8 max-w-7xl mx-auto">
+      <Cursor />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -56,11 +58,13 @@ const ProjectDetail = () => {
         </Link>
 
         <div className="glass-card rounded-xl overflow-hidden">
-          <img
-            src={urlFor(project.image).width(1200).url()}
-            alt={project.image.alt}
-            className="w-full h-[400px] object-cover"
-          />
+          {project.image && (
+            <img
+              src={urlFor(project.image).width(1200).url()}
+              alt={project.image?.alt || project.title}
+              className="w-full h-[400px] object-cover"
+            />
+          )}
           <div className="p-8 space-y-6">
             <div className="space-y-4">
               <h1 className="text-4xl font-bold">{project.title}</h1>
@@ -69,21 +73,23 @@ const ProjectDetail = () => {
                 <div>
                   <p className="text-lg text-muted-foreground">{project.description}</p>
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold">Main takeaways</h3>
-                  {project.learnings.map((learning) => {
-                    const [learningTitle, learningDescription] = learning.split(':').map(str => str.trim());
-                    return (
-                      <p key={learning} className="text-sm text-muted-foreground mb-2">
-                        <span className="font-bold text-primary">{learningTitle}:</span> {learningDescription}
-                      </p>
-                    );
-                  })}
-                </div>
+                {project.learnings?.length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-bold">Main takeaways</h3>
+                    {project.learnings.map((learning) => {
+                      const [learningTitle, learningDescription] = learning.split(':').map(str => str.trim());
+                      return (
+                        <p key={learning} className="text-sm text-muted-foreground mb-2">
+                          <span className="font-bold text-primary">{learningTitle}:</span> {learningDescription}
+                        </p>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              {project.technologies.map((tech) => (
+              {project.technologies?.map((tech) => (
                 <span
                   key={tech}
                   className="px-3 py-1 rounded-full bg-primary/10 text-primary"

@@ -1,18 +1,10 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence, useMotionValue, useTransform, Variant } from "framer-motion";
-import { Mail, Twitter, Instagram, Dribbble, Facebook, Github, Linkedin } from 'lucide-react';
-import MainNavbar from '@/wComponents/mainNavbar';
-import byline from './imgs/byline.jpg';
-import SBG from './imgs/SBG.png';
+import { motion } from "framer-motion";
+import { Mail, Github, Linkedin } from 'lucide-react';
 import Cursor from '@/components/CustomCursor';
 
 import { Link } from "react-router-dom";
 
 const Index = () => {
-  // Custom motion values for interactive elements
-  const y = useMotionValue(0);
-  const rotate = useTransform(y, [-100, 100], [-10, 10]);
-  
   // Content container variants
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -141,7 +133,7 @@ const Index = () => {
   };
 
   return (
-    <div className='w-screen h-screen-minus-500'>
+    <div className='w-full'>
       <Cursor />
       <div className="min-h-screen max-w-[1300px] mx-auto p-6">
 
@@ -183,7 +175,12 @@ const Index = () => {
                 transition={{ delay: 0.5, duration: 0.5 }}
               >
                 <div className="aspect-square">
-                  <img src="/byline.jpg" alt="William Lanhage" className="object-cover" />
+                  <img
+                    src="/byline.jpg"
+                    alt="Portrait of William Lanhage"
+                    loading="eager"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               </motion.div>
               <motion.h2 
@@ -201,33 +198,46 @@ const Index = () => {
               
               {/* Social Icons */}
               <div className="flex gap-4">
-                <Link to="https://www.linkedin.com/in/william-lanhage/">
+                <a
+                  href="https://www.linkedin.com/in/william-lanhage/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn profile"
+                >
                   <motion.div
                     custom={0}
                     variants={socialIconVariants}
                     whileHover="hover"
                   >
-                    <Linkedin size={35} className="w-105 h-105 text-gray-400 cursor-pointer" />
+                    <Linkedin size={35} className="text-gray-500 hover:text-orange-500 transition-colors cursor-pointer" />
                   </motion.div>
-                </Link>
-                <Link to="https://github.com/wlanhage">
+                </a>
+                <a
+                  href="https://github.com/wlanhage"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub profile"
+                >
                   <motion.div
                     custom={1}
                     variants={socialIconVariants}
                     whileHover="hover"
                   >
-                    <Github size={35} className="w-105 h-105 text-gray-400 cursor-pointer" />
+                    <Github size={35} className="text-gray-500 hover:text-orange-500 transition-colors cursor-pointer" />
                   </motion.div>
-                </Link>
-                <Link to="mailto:lanhagew@gmail.com">
+                </a>
+                <a
+                  href="mailto:lanhagew@gmail.com"
+                  aria-label="Send an email"
+                >
                   <motion.div
                     custom={2}
                     variants={socialIconVariants}
                     whileHover="hover"
                   >
-                    <Mail size={35} className="w-105 h-105 text-gray-400 cursor-pointer" />
+                    <Mail size={35} className="text-gray-500 hover:text-orange-500 transition-colors cursor-pointer" />
                   </motion.div>
-                </Link>
+                </a>
               </div>
             </div>
           </motion.div>
@@ -243,9 +253,9 @@ const Index = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
               >
-                <motion.h1 
+                <motion.h1
                   variants={itemVariants}
-                  className="text-6xl font-bold text-white mb-2 relative z-10"
+                  className="text-5xl sm:text-6xl font-bold text-white mb-2 relative z-10"
                 >
                   WEB
                 </motion.h1>
@@ -257,9 +267,9 @@ const Index = () => {
                 />
               </motion.div>
               
-              <motion.h1 
+              <motion.h1
                 variants={itemVariants}
-                className="text-6xl font-bold text-gray-700 mb-6"
+                className="text-5xl sm:text-6xl font-bold text-gray-700 mb-6"
               >
                 DEVELOPER
               </motion.h1>
@@ -272,7 +282,7 @@ const Index = () => {
               </motion.p>
 
               {/* Stats */}
-              <div className="flex gap-12 mb-12">
+              <div className="flex flex-wrap gap-8 sm:gap-12 mb-12">
                 <motion.div
                   variants={statVariants}
                   whileHover="hover"
@@ -366,7 +376,7 @@ const Index = () => {
                       animate={{ y: 0, opacity: 1 }}
                       transition={{ delay: 1.4, duration: 0.5 }}
                     >
-                      CURRENT OCUPATION:
+                      CURRENT OCCUPATION:
                     </motion.h3>
                     <motion.h2 
                       className="text-white text-4xl font-bold"

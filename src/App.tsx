@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,14 +6,28 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import MainNavbar from "@/wComponents/mainNavbar";
-import Index from "./pages/Index";
-import Projects from "./pages/Projects";
-import ProjectDetail from "./pages/ProjectDetail";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import AddProject from "./pages/AddProject";
+import Loader from "@/wComponents/loader";
+
+const Index = lazy(() => import("./pages/Index"));
+const Projects = lazy(() => import("./pages/Projects"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const AddProject = lazy(() => import("./pages/AddProject"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
+
+const pageTransition = {
+  initial: { opacity: 0, x: 100 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -100 },
+  transition: { duration: 0.5 },
+};
+
+const Page = ({ children }: { children: React.ReactNode }) => (
+  <motion.div {...pageTransition}>{children}</motion.div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -33,99 +48,23 @@ const AnimatedRoutes = () => {
   const location = useLocation();
 
   return (
-    <Routes location={location} key={location.pathname}>
-      <Route
-        path="/"
-        element={
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Index />
-          </motion.div>
-        }
-      />
-      <Route
-        path="/projects"
-        element={
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Projects />
-          </motion.div>
-        }
-      />
-      <Route
-        path="/projects/:id"
-        element={
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ duration: 0.5 }}
-          >
-            <ProjectDetail />
-          </motion.div>
-        }
-      />
-      <Route
-        path="/about"
-        element={
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ duration: 0.5 }}
-          >
-            <About />
-          </motion.div>
-        }
-      />
-      <Route
-        path="/contact"
-        element={
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Contact />
-          </motion.div>
-        }
-      />
-      <Route
-      path="/addProject"
-      element={
-        <motion.div
-          initial={{ opacity: 0, x: 100 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -100 }}
-          transition={{ duration: 0.5 }}
-        >
-          <AddProject />
-        </motion.div>
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] flex items-center justify-center">
+          <Loader />
+        </div>
       }
-    />
-      <Route
-        path="*"
-        element={
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h1>Not Found</h1>
-          </motion.div>
-        }
-        />
-    </Routes>
+    >
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<Page><Index /></Page>} />
+        <Route path="/projects" element={<Page><Projects /></Page>} />
+        <Route path="/projects/:id" element={<Page><ProjectDetail /></Page>} />
+        <Route path="/about" element={<Page><About /></Page>} />
+        <Route path="/contact" element={<Page><Contact /></Page>} />
+        <Route path="/addProject" element={<Page><AddProject /></Page>} />
+        <Route path="*" element={<Page><NotFound /></Page>} />
+      </Routes>
+    </Suspense>
   );
 };
 

@@ -90,10 +90,10 @@ const About = () => {
           >
             <h2 className="text-2xl font-semibold">My Journey</h2>
             <p className="text-muted-foreground">
-              During my bachelors degree in Information Technology, with focus on communication and design, I had courses in HTML, CSS and JS which I found highly interesting. During my intern at Sigma Technology I spent time with developers and realised that the courses in dev were the most exciting, this led to me applying for the web developers program at Yrgo.
+              During my bachelor's degree in Information Technology, with focus on communication and design, I had courses in HTML, CSS and JS which I found highly interesting. During my intern at Sigma Technology I spent time with developers and realised that the courses in dev were the most exciting, this led to me applying for the web developers program at Yrgo.
             </p>
             <p className="text-muted-foreground">
-              During the first few months I learned courses in basic web development inlcuding HTML, CSS, JS & PHP. I also had courses in design and UX/UI. Later on the focus was turned towards frameworks such as React, WP and Laravel. At the same time we also spent time learning other technologies like databases with SQL, design patterns and CMS systems like Sanity. The education is more aimed at front end but we have also covered classes in C# and NodeJs. 
+              During the first few months I learned courses in basic web development including HTML, CSS, JS & PHP. I also had courses in design and UX/UI. Later on the focus was turned towards frameworks such as React, WP and Laravel. At the same time we also spent time learning other technologies like databases with SQL, design patterns and CMS systems like Sanity. The education is more aimed at front end but we have also covered classes in C# and NodeJs. 
             </p>
             <p className="text-muted-foreground">
               For my last 6 months of the education I am spending time as an intern. I landed an internship at Gothia Digital Solutions, in Gothenburg, where I mainly work in the front end but I am also given the chance of exploring the backend. Here I work with Angular and C# as the tech stack, using Microsoft Azure with SQL-based databases. I also work with Azure DevOps for version control, task management, and CI/CD pipelines, using features like repositories, boards, and pipelines to streamline development and deployment.
