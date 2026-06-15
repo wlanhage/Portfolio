@@ -171,7 +171,13 @@
 
   @media (max-width:760px){
     header nav{gap:16px;}
-    .hero .eyebrow{font-size:10px;}
+    /* hero fills the whole mobile screen — distribute content top→bottom */
+    .hero{justify-content:space-between;padding:92px var(--pad) 28px;min-height:100svh;}
+    .hero .eyebrow{font-size:10px;margin-bottom:0;}
+    .display{font-size:19vw;line-height:.92;}
+    .hero-meta{margin-top:0;flex-direction:column;align-items:flex-start;gap:18px;}
+    .hero-meta .lead{font-size:18px;max-width:none;}
+    .scroll-hint{font-size:12px;}
     .about-grid{grid-template-columns:1fr;}
     .work-head{grid-template-columns:34px 1fr 36px;gap:14px;}
     .work-head .tags{display:none;}
