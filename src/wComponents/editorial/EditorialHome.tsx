@@ -187,7 +187,7 @@ const EditorialHome = () => {
       <section className="hero">
         <div className="eyebrow mono">
           <span>Issue 01 / Gothenburg, SE</span>
-          <span>Available — '26</span>
+          <span>SW Consultant — '26</span>
         </div>
 
         <div className="display">
@@ -197,9 +197,8 @@ const EditorialHome = () => {
 
         <div className="hero-meta">
           <p className="lead">
-            <b>Web developer</b> with a design background — building clean,
-            considered interfaces in the front-end and exploring the stack from
-            C#/Angular to whatever the work needs.
+            <b>Web developer</b> with a design background — I building clean and
+            considered digital products 
           </p>
           <div className="scroll-hint"><span className="dot" /> Scroll to enter</div>
         </div>
@@ -223,7 +222,7 @@ const EditorialHome = () => {
         </div>
         <div className="about-grid">
           <p className="big">
-            I'm a junior web developer who came to code through{" "}
+            I'm a developer who came to code through{" "}
             <em>communication and design</em> — which means I care as much about
             how a thing <em>feels</em> as how it's built.
           </p>
@@ -234,15 +233,13 @@ const EditorialHome = () => {
               — leading to the web developer program at Yrgo.
             </p>
             <p>
-              Mostly front-end work with room to explore the backend: Angular and
-              C# on Microsoft Azure with SQL databases, version-controlled and
-              shipped through Azure DevOps.
+              Since graduating in 2024, I've been working as a fullstack developer, first in as a customer & platform responsible developer. But now I've moved on to a consulting role placing me in multiple exiting projects at once.
             </p>
             <div className="specs">
-              <div className="row"><span>Focus</span><span>Front-end / UI</span></div>
-              <div className="row"><span>Stack</span><span>Angular · C# · Azure</span></div>
+              <div className="row"><span>Focus</span><span>Full stack web development</span></div>
+              <div className="row"><span>Stack</span><span>Angular · React · Vue · C# · Node</span></div>
               <div className="row"><span>Based in</span><span>Gothenburg, SE</span></div>
-              <div className="row"><span>Status</span><span>Open to work</span></div>
+              <div className="row"><span>Status</span><span>Full time role as developer @ Dotnet Mentor</span></div>
             </div>
           </div>
         </div>
