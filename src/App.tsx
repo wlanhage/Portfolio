@@ -35,7 +35,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <MainNavbar />
+        <ChromeNavbar />
         <AnimatePresence mode="wait">
           <AnimatedRoutes />
         </AnimatePresence>
@@ -43,6 +43,13 @@ const App = () => (
     </TooltipProvider>
   </QueryClientProvider>
 );
+
+/** The floating dock navbar — hidden on the editorial home page, which has its own header. */
+const ChromeNavbar = () => {
+  const { pathname } = useLocation();
+  if (pathname === "/") return null;
+  return <MainNavbar />;
+};
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -61,7 +68,8 @@ const AnimatedRoutes = () => {
       }
     >
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<Page><Index /></Page>} />
+        {/* Home is full-bleed editorial with its own intro — no page slide. */}
+        <Route path="/" element={<Index />} />
         <Route path="/projects" element={<Page><Projects /></Page>} />
         <Route path="/projects/:id" element={<Page><ProjectDetail /></Page>} />
         <Route path="/about" element={<Page><About /></Page>} />
