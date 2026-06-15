@@ -58,6 +58,29 @@ export default {
         ],
       },
       {
+        name: 'gallery',
+        title: 'Gallery (up to 4 images)',
+        description:
+          'Shown in the Selected Work dropdown. The first image is the large square; the rest stack in the column beside it. Max 4.',
+        type: 'array',
+        of: [
+          {
+            type: 'image',
+            options: { hotspot: true },
+            fields: [
+              {
+                name: 'alt',
+                title: 'Alt Text',
+                type: 'string',
+                options: { isHighlighted: true },
+              },
+            ],
+          },
+        ],
+        options: { layout: 'grid' },
+        validation: (Rule) => Rule.max(4),
+      },
+      {
         name: 'technologies',
         title: 'Technologies',
         type: 'array',

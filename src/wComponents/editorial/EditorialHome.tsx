@@ -16,6 +16,7 @@ type SanityProject = {
   live_url?: string;
   github_url?: string;
   image?: unknown;
+  gallery?: unknown[];
 };
 
 type WorkImage = { src?: string; label: string };
@@ -43,10 +44,14 @@ const mapProject = (p: SanityProject, i: number): Work => {
     p.github_url && { label: "Code", href: p.github_url },
   ].filter(Boolean) as { label: string; href: string }[];
 
-  // The schema currently holds a single image; use it as the square.
-  const images: WorkImage[] = p.image
-    ? [{ src: urlFor(p.image).width(900).url(), label: "01" }]
-    : [{ label: "—" }];
+  // Prefer the gallery (up to 4); fall back to the single legacy image.
+  const sources =
+    p.gallery && p.gallery.length > 0 ? p.gallery : p.image ? [p.image] : [];
+  const images: WorkImage[] = sources.slice(0, 4).map((img, idx) => ({
+    src: urlFor(img).width(900).url(),
+    label: String(idx + 1).padStart(2, "0"),
+  }));
+  if (images.length === 0) images.push({ label: "—" });
 
   return {
     id: p._id,
@@ -157,7 +162,7 @@ const EditorialHome = () => {
     queryKey: ["editorial-projects"],
     queryFn: async (): Promise<SanityProject[]> => {
       const query =
-        '*[_type == "project"] | order(_createdAt desc)[0...4]{_id,title,description,technologies,time,live_url,github_url,image}';
+        '*[_type == "project"] | order(_createdAt desc)[0...4]{_id,title,description,technologies,time,live_url,github_url,image,gallery}';
       return sanityClient.fetch(query);
     },
   });
