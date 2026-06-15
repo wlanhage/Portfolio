@@ -1,13 +1,27 @@
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { sanityClient, urlFor } from "../../../client";
 import "./editorial.css";
 
 /* ------------------------------------------------------------------ */
-/* Data — selected work (max 4). `images` length drives the layout:   */
-/*   3 images → square + (2x tall, 1x);  4 images → square + 3×1x      */
-/* Swap the placeholder labels for real image URLs when available.     */
+/* Sanity → editorial mapping                                          */
 /* ------------------------------------------------------------------ */
 
-type Project = {
+type SanityProject = {
+  _id: string;
+  title?: string;
+  description?: string;
+  technologies?: string[];
+  time?: string;
+  live_url?: string;
+  github_url?: string;
+  image?: unknown;
+};
+
+type WorkImage = { src?: string; label: string };
+
+type Work = {
+  id: string;
   num: string;
   title: string;
   tags: string;
@@ -15,91 +29,63 @@ type Project = {
   body: string;
   tech: string[];
   links: { label: string; href: string }[];
-  /** image URLs; when empty, placeholder boxes are shown */
-  images: { src?: string; label: string }[];
+  images: WorkImage[];
 };
 
-const PROJECTS: Project[] = [
-  {
-    num: "01",
-    title: "Portfolio",
-    tags: "React · Vite · 2026",
-    head: "Personal portfolio — '26",
-    body: "A black-and-white editorial portfolio built around bold typography and generous space. Designed and developed end to end — type system, layout, interactions and the custom cursor you're using right now.",
-    tech: ["React", "Vite", "TypeScript", "Tailwind", "Motion"],
-    links: [
-      { label: "Live", href: "#" },
-      { label: "Code", href: "#" },
-    ],
-    images: [{ label: "IMG / 01" }, { label: "02" }, { label: "03" }, { label: "04" }],
-  },
-  {
-    num: "02",
-    title: "Dashboard",
-    tags: "Angular · C# · 2025",
-    head: "Internal dashboard — '25",
-    body: "A data dashboard for an internal tool: real-time metrics, filtering and role-based views. Front-end in Angular talking to a C# API on Azure with a SQL backend, shipped through Azure DevOps pipelines.",
-    tech: ["Angular", "C#", "Azure", "SQL", "DevOps"],
-    links: [
-      { label: "Case study", href: "#" },
-      { label: "Live", href: "#" },
-    ],
-    images: [{ label: "IMG / 01" }, { label: "02" }, { label: "03" }],
-  },
-  {
-    num: "03",
-    title: "Studio Site",
-    tags: "Design · Motion · 2025",
-    head: "Studio website — '25",
-    body: "A marketing site for a small studio, leaning on motion and editorial layout. Built to feel calm but alive — scroll-driven reveals, a typographic hero and a lightweight CMS so the team can ship updates themselves.",
-    tech: ["Next.js", "GSAP", "Sanity", "Figma"],
-    links: [
-      { label: "Live", href: "#" },
-      { label: "Code", href: "#" },
-    ],
-    images: [{ label: "IMG / 01" }, { label: "02" }, { label: "03" }, { label: "04" }],
-  },
-  {
-    num: "04",
-    title: "Experiment",
-    tags: "WebGL · Three.js · 2024",
-    head: "WebGL experiment — '24",
-    body: "A weekend experiment with shaders and 3D type — distortion on scroll, mouse-reactive geometry and a lot of trial and error. Mostly an excuse to get comfortable with Three.js and GLSL.",
-    tech: ["Three.js", "GLSL", "WebGL"],
-    links: [
-      { label: "Demo", href: "#" },
-      { label: "Code", href: "#" },
-    ],
-    images: [{ label: "IMG / 01" }, { label: "02" }, { label: "03" }],
-  },
-];
+const truncate = (text: string, max: number) =>
+  text.length <= max ? text : `${text.slice(0, max).trimEnd()}…`;
+
+const mapProject = (p: SanityProject, i: number): Work => {
+  const tech = p.technologies ?? [];
+  const tags = [tech.slice(0, 2).join(" · "), p.time].filter(Boolean).join(" · ");
+  const links = [
+    p.live_url && { label: "Live", href: p.live_url },
+    p.github_url && { label: "Code", href: p.github_url },
+  ].filter(Boolean) as { label: string; href: string }[];
+
+  // The schema currently holds a single image; use it as the square.
+  const images: WorkImage[] = p.image
+    ? [{ src: urlFor(p.image).width(900).url(), label: "01" }]
+    : [{ label: "—" }];
+
+  return {
+    id: p._id,
+    num: String(i + 1).padStart(2, "0"),
+    title: p.title ?? "Untitled",
+    tags: tags || "Project",
+    head: [p.title, p.time].filter(Boolean).join(" — "),
+    body: truncate(p.description ?? "", 280),
+    tech,
+    links,
+    images,
+  };
+};
 
 /* ------------------------------------------------------------------ */
 /* Media block — square + adaptive column                             */
+/*   1 img → square only;  2 → square + 1;                            */
+/*   3 → square + (2x tall, 1x);  4+ → square + 3×1x                  */
 /* ------------------------------------------------------------------ */
 
-const Media = ({ images }: { images: Project["images"] }) => {
-  const [square, ...rest] = images;
-  const isThree = images.length === 3; // 3 total → first column img is 2x tall
+const Media = ({ images }: { images: WorkImage[] }) => {
+  const imgs = images.slice(0, 4);
+  const [square, ...rest] = imgs;
+  const isThree = imgs.length === 3;
 
-  const renderPh = (img: { src?: string; label: string }, extra: string, key: number) => (
-    <div className={`ph ${extra}`} key={key}>
+  const cell = (img: WorkImage, cls: string, key: number | string) => (
+    <div className={`ph ${cls}`} key={key}>
       {img.src ? <img src={img.src} alt="" loading="lazy" /> : img.label}
     </div>
   );
 
   return (
-    <div className="panel-media">
-      {square && (
-        <div className="sq ph">
-          {square.src ? <img src={square.src} alt="" loading="lazy" /> : square.label}
+    <div className={`panel-media ${rest.length === 0 ? "single" : ""}`}>
+      {square && cell(square, "sq", "sq")}
+      {rest.length > 0 && (
+        <div className="col">
+          {rest.map((img, i) => cell(img, isThree && i === 0 ? "im tall" : "im", i))}
         </div>
       )}
-      <div className="col">
-        {rest.map((img, i) =>
-          renderPh(img, isThree && i === 0 ? "im tall" : "im", i)
-        )}
-      </div>
     </div>
   );
 };
@@ -166,6 +152,17 @@ const EditorialHome = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const cursorRef = useEditorialCursor(rootRef);
   const [open, setOpen] = useState<number | null>(0);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["editorial-projects"],
+    queryFn: async (): Promise<SanityProject[]> => {
+      const query =
+        '*[_type == "project"] | order(_createdAt desc)[0...4]{_id,title,description,technologies,time,live_url,github_url,image}';
+      return sanityClient.fetch(query);
+    },
+  });
+
+  const works: Work[] = (data ?? []).map(mapProject);
 
   return (
     <div className="editorial" ref={rootRef}>
@@ -252,11 +249,17 @@ const EditorialHome = () => {
           <span className="idx">(02)</span>
           <h2>Selected Work</h2>
         </div>
+
+        {isLoading && <p className="mono">Loading work…</p>}
+        {!isLoading && works.length === 0 && (
+          <p className="mono">No projects to show just yet — check back soon.</p>
+        )}
+
         <div className="work-list">
-          {PROJECTS.map((p, i) => {
+          {works.map((p, i) => {
             const isOpen = open === i;
             return (
-              <div className={`work-row ${isOpen ? "open" : ""}`} key={p.num}>
+              <div className={`work-row ${isOpen ? "open" : ""}`} key={p.id}>
                 <button
                   className="work-head"
                   data-hover
@@ -281,7 +284,9 @@ const EditorialHome = () => {
                           </div>
                           <div className="pt-links">
                             {p.links.map((l) => (
-                              <a key={l.label} href={l.href} data-hover>{l.label}</a>
+                              <a key={l.label} href={l.href} target="_blank" rel="noreferrer" data-hover>
+                                {l.label}
+                              </a>
                             ))}
                           </div>
                         </div>

@@ -134,6 +134,7 @@
    align-self:start keeps the square truly square (it won't stretch to the
    taller text column); the inner column matches the square's height. */
 .editorial .panel-media{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;align-items:stretch;align-self:start;}
+.editorial .panel-media.single{grid-template-columns:1fr;}
 .editorial .panel-media .sq{aspect-ratio:1/1;width:100%;}
 .editorial .panel-media .col{display:flex;flex-direction:column;gap:10px;}
 .editorial .panel-media .col .im{flex:1;min-height:0;}
