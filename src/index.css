@@ -4,40 +4,7 @@
   box-sizing: border-box;
 }
 
-:root {
-  --bg: #fafaf8;
-  --surface: #ffffff;
-  --text: #1c1c1a;
-  --text-secondary: #55534e;
-  --text-muted: #8a8883;
-  --line: #e8e6e1;
-  --line-strong: #cfccc4;
-  --chip: #f1efea;
-  --shadow: rgb(28 28 26 / 0.35);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121211;
-    --surface: #1a1a19;
-    --text: #ededeb;
-    --text-secondary: #b5b3ad;
-    --text-muted: #85837e;
-    --line: #2a2927;
-    --line-strong: #45433f;
-    --chip: #262624;
-    --shadow: rgb(0 0 0 / 0.8);
-  }
-}
-
-html {
-  color-scheme: light dark;
-}
-
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

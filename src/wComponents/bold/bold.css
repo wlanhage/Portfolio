@@ -1,0 +1,100 @@
+body {
+  background: #1f3dff;
+  color: #ffffff;
+  font-family: "Inter Tight", system-ui, sans-serif;
+}
+
+@keyframes bold-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.12em);
+  }
+}
+
+.bold {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 32px;
+  min-height: 100dvh;
+  padding: clamp(20px, 4vw, 48px);
+}
+
+.bold__top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bold__place {
+  margin-left: auto;
+}
+
+.bold__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bold__name {
+  align-self: center;
+  margin: 0;
+  font-size: clamp(64px, 15vw, 220px);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  animation: bold-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bold__facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  font-size: 14px;
+  line-height: 1.5;
+  animation: bold-in 1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bold__facts p {
+  margin: 0;
+}
+
+.bold__facts span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.bold a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+
+.bold a:hover {
+  text-decoration-color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .bold__facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .bold__facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bold__name,
+  .bold__facts {
+    animation: none;
+  }
+}

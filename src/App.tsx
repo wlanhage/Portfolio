@@ -1,5 +1,5 @@
-import Portfolio from "@/wComponents/cards/Portfolio";
+import Bold from "@/wComponents/bold/Bold";
 
-const App = () => <Portfolio />;
+const App = () => <Bold />;
 
 export default App;
