@@ -13,7 +13,6 @@ const External = ({ href, children }: { href: string; children: string }) => (
 const Bold = () => (
   <main className="bold">
     <header className="bold__top">
-      <img className="bold__avatar" src="/william.jpg" alt="" />
       <span>Fullstack developer</span>
       <span className="bold__place">Gothenburg, Sweden</span>
     </header>
@@ -30,8 +29,8 @@ const Bold = () => (
         how things feel as how they're built.
       </p>
       <p>
-        <span>Now</span>Consultant at Dotnet Mentor. Before that, fullstack developer and client lead
-        at Gothia Digital Insight Solutions.
+        <span>Occupation</span>Consultant at Dotnet Mentor, on assignment at Ferry Systems four days a
+        week. The rest of my time goes to full-stack projects for individual clients.
       </p>
       <p>
         <span>Spare time</span>
